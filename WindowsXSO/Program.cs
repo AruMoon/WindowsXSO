@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Windows.UI.Notifications;
 using Windows.UI.Notifications.Management;
 using Serilog;
@@ -79,6 +79,7 @@ public class Program {
             default: throw new ArgumentOutOfRangeException();
         }
 
+        Config.CheckFloatValues();
         if (isInRestartMessage)
             Process.GetCurrentProcess().Kill();
 
@@ -172,16 +173,17 @@ public class Program {
                     
                     var xsNotification = new XSNotification {
                         Title = $"{appName} - {title}", // supports Rich Text Formatting
-                        Content = truncateText ? text[..1500] : text, // supports Rich Text Formatting
+                        Content = truncateText ? text[..1200] : text, // supports Rich Text Formatting
                         Timeout = timeout, // [float] seconds
                         SourceApp = Vars.AppName,
                         MessageType = XSMessageType.Notification,
                         UseBase64Icon = false,
                         // Base64 encoded image
                         Icon = "default", // Can also be "default", "error", or "warning"
-                        Opacity = 0.8f, // [float] 0 to 1
+                        AudioPath = Config.GetSound(),
+                        Opacity = config.XsOverlaySettings.Opacity, // [float] 0 to 1
                         Height = height,
-                        Volume = 0f, // [float] 0 to 1
+                        Volume = config.XsOverlaySettings.Volume, // [float] 0 to 1
                     };
         
                     new XSNotifier().SendNotification(xsNotification);
