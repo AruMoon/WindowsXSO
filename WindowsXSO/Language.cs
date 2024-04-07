@@ -221,4 +221,12 @@ public static class Language {
             _ => text
         };
     }
+    
+    // public static string SentASticker(this string text, int languageOption) {
+    //     return languageOption switch {
+    //         1 => "envió una pegatina",
+    //         2 => "schickte einen Aufkleber",
+    //         _ => text
+    //     };
+    // }
 }
