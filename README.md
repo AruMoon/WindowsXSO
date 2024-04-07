@@ -15,7 +15,7 @@
 <br />
 <div align="center">
   <a href="https://github.com/Minty-Labs/WindowsXSO">
-    <img src="Resources/XSOWin_Icon.png" alt="Logo" width="80" height="80">
+    <img src="Resources/XSOWin_Icon.png" alt="Logo" width="100" height="100">
   </a>
 
   <h3 align="center">WindowsXSO</h3>
@@ -51,7 +51,6 @@
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
     <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
 </details>
@@ -71,17 +70,11 @@ Do you always miss notifactions while you're in VR? And, do you use [XSOverlay][
   </p>
 </details>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
 
 ### Built With
 
-[![DotNet][CSharp]][DotNetUrl]<br>
-[![Rider][Rider]][RiderUrl]
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
+[![Rider][Rider]][RiderUrl]<br>
+[![DotNet][CSharp]][DotNetUrl]
 
 
 <!-- GETTING STARTED -->
@@ -94,14 +87,14 @@ Download the [latest version][releases-url] of WindowsXSO.
 This program requires very specific things to run properly:
 * [DotNet Desktop Runtime 8.0.x][DotNetUrl] (For the application)
 * Windows 11 Home/Pro
-* * Or Windows 10 Home/Pro (Build [22621.1265](https://support.microsoft.com/en-us/topic/february-14-2023-kb5022845-os-build-22621-1265-90a807f4-d2e8-486e-8a43-d09e66319f38)+)
+  * Or Windows 10 Home/Pro (Build [22621.1265](https://support.microsoft.com/en-us/topic/february-14-2023-kb5022845-os-build-22621-1265-90a807f4-d2e8-486e-8a43-d09e66319f38)+)
 * Granted access to notifications
-* * Windows 11
-* * * Settings > Privacy & Security > Notifications (Section) > Allow apps to access notifications > ON (true)
-* * Windows 10
-* * * Settings > Notifications & actions > Get notifications from app and other senders > ON (true)
-* * Both
-* * * Make sure Focus Assist is OFF (false)
+  * Windows 11
+    * Settings > Privacy & Security > Notifications (Section) > Allow apps to access notifications > ON (true)
+  * Windows 10
+    * Settings > Notifications & actions > Get notifications from app and other senders > ON (true)
+  * Both
+    * Make sure Focus Assist is OFF (false)
 
 
 <!-- LANGUAGES -->
@@ -113,9 +106,6 @@ Deutsch - Google Translate (Korrekturlesen erforderlich)<br>
 **Not complete, but planned** *(If no one helps, more Google Translate will be used)*<br>
 Français<br>
 Русский
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 
 
 <!-- ROADMAP -->
@@ -135,9 +125,6 @@ Français<br>
 
 See the [open issues][issues-url] for a full list of proposed features (and known issues).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
 
 <!-- CONTRIBUTING -->
 ## Contributing
@@ -153,28 +140,11 @@ Don't forget to give the project a star! Thanks again!
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
 
 <!-- LICENSE -->
 ## License
 
 Distributed under the MIT License. See [`LICENSE`][license-url] for more information.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- CONTACT -->
-## Contact
-
-Lily - [@MintLiIy](https://x.com/MintLiIy) - contact@mintylabs.dev
-
-Project Link: [https://github.com/Minty-Labs/WindowsXSO](https://github.com/Minty-Labs/WindowsXSO)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 
 
 <!-- ACKNOWLEDGMENTS -->
@@ -183,6 +153,7 @@ Project Link: [https://github.com/Minty-Labs/WindowsXSO](https://github.com/Mint
 * Othneil Drew - for the [README Style](https://github.com/othneildrew/Best-README-Template)
 * Katie - For help with the Windows API
 * [Natsumi](https://github.com/Natsumi-sama) - For help with Updater logic
+* [Nyakoo](https://github.com/nyakowint) - For some logic in making some code cleaner (from the [Vencord Plugin](https://github.com/Vendicated/Vencord/tree/main/src/plugins/xsOverlay.desktop))
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
