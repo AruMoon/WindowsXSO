@@ -72,13 +72,19 @@ public static class Config {
         bool update;
         Configuration? config = null;
         if (hasFile) {
+            if (Vars.Verbose)
+                Logger.Information("Config.json {0}found", hasFile ? "" : "not ");
             var oldJson = File.ReadAllText("Config.json");
             config = JsonSerializer.Deserialize<Configuration>(oldJson);
             if (config?.DeveloperVars.ConfigVersion == Vars.ConfigVersion) {
+                if (Vars.Verbose)
+                    Logger.Information("same config version");
                 Configuration = config;
                 update = false;
             }
             else {
+                if (Vars.Verbose)
+                    Logger.Information("different config version... loading new config");
                 update = true;
                 config!.DeveloperVars.ConfigVersion = Vars.ConfigVersion;
             }
@@ -93,9 +99,15 @@ public static class Config {
         Configuration = config ?? defaultConfig;
     }
 
-    public static void Save() => File.WriteAllText("Config.json", JsonSerializer.Serialize(Configuration, new JsonSerializerOptions { WriteIndented = true }));
+    public static void Save() {
+        if (Vars.Verbose)
+            Logger.Information("Saving Config.json");
+        File.WriteAllText("Config.json", JsonSerializer.Serialize(Configuration, new JsonSerializerOptions { WriteIndented = true }));
+    }
 
     public static void CheckFloatValues() {
+        if (Vars.Verbose)
+            Logger.Information("Checking float values");
         if (Configuration!.XsOverlaySettings.Opacity > 1.0f) {
             Configuration.XsOverlaySettings.Opacity = 0.8f;
             Logger.Warning("Opacity value was greater than 1.0, setting to 0.8");

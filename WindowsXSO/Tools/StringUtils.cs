@@ -1,4 +1,4 @@
-﻿namespace WindowsXSO;
+﻿namespace WindowsXSO.Tools;
 
 public static class StringUtils {
     /// <summary>

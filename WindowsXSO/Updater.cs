@@ -8,14 +8,14 @@ public class Updater {
     public Updater UpdaterClass() => this;
     private static readonly ILogger Logger = Log.ForContext(typeof(Updater));
     private const string GitHubApiUrl = "https://api.github.com/repos/Minty-Labs/WindowsXSO/releases/latest";
-    private string ApiResponse;
+    private string? _apiResponse;
     private const string UpdaterDownloadUrl = "https://raw.githubusercontent.com/Minty-Labs/WindowsXSO/main/Resources/Updater.exe";
 
-    public async Task Start(string[]? args = null) {
+    internal async Task Start(string[]? args = null) {
         var httpClient = new HttpClient();
         httpClient.DefaultRequestHeaders.Add("User-Agent", $"Minty-Labs/{Vars.AppName} {Vars.AppVersion}");
-        ApiResponse = await httpClient.GetStringAsync(GitHubApiUrl);
-        var apiResponseJson = JsonSerializer.Deserialize<GitHubApiResponseJson.Api>(ApiResponse);
+        _apiResponse = await httpClient.GetStringAsync(GitHubApiUrl);
+        var apiResponseJson = JsonSerializer.Deserialize<GitHubApiResponseJson.Api>(_apiResponse);
         if (apiResponseJson == null) {
             Logger.Error("Failed to deserialize GitHub API response.");
             httpClient.Dispose();
@@ -56,7 +56,7 @@ public class Updater {
         
         httpClient.Dispose();
         var processInfo = new ProcessStartInfo {
-            Arguments = string.Join(' ', args ?? Array.Empty<string>()),
+            Arguments = string.Join(' ', args ?? []),
             FileName = "Updater.exe",
             WorkingDirectory = Environment.CurrentDirectory,
             UseShellExecute = Config.Configuration.DeveloperVars.UseShellExecute,
