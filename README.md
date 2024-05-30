@@ -113,8 +113,10 @@ Français<br>
 
 - [x] Add auto-update
   - Will toggle-able with config
-- [ ] Add Pre-start commands
-    - [ ] Configuration control
+- [ ] Add Pre-start commands (launch arguments)
+    - [ ] ~~Configuration control~~
+    - [ ] Launch a game
+      - `WindowsXSO.exe --game vrchat` will launch VRChat for you
 - [x] Run in background (no console window) (might just make it auto minimize)
 - [x] Multi-language Support
     - [x] English
@@ -122,6 +124,8 @@ Français<br>
     - [ ] French
     - [ ] Russian
     - [x] German
+- [ ] Create Installer
+- [ ] Have app start when SteamVR starts
 
 See the [open issues][issues-url] for a full list of proposed features (and known issues).
 
