@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Updater;
@@ -6,92 +6,144 @@ namespace Updater;
 public class Program {
     public static async Task Main(string[]? args = null) {
         Console.Title = "WindowsXSO Updater";
-        
+
         var mainFile = Path.Combine(Environment.CurrentDirectory, "WindowsXSO.exe");
         var tempFile = Path.Combine(Environment.CurrentDirectory, "WindowsXSO.exe.temp");
         var oldFile = Path.Combine(Environment.CurrentDirectory, "WindowsXSO.exe.old");
-        var httpClient = new HttpClient();
         const string gitHubApiUrl = "https://api.github.com/repos/Minty-Labs/WindowsXSO/releases/latest";
 
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         httpClient.DefaultRequestHeaders.Add("User-Agent", "Minty-Labs/WindowsXSO-Updater 1.0.0");
-        var apiResponse = await httpClient.GetStringAsync(gitHubApiUrl);
-        var apiResponseJson = JsonSerializer.Deserialize<Api>(apiResponse);
-        if (apiResponseJson == null) {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("Failed to deserialize GitHub API response.");
-            Console.ResetColor();
-            Console.ReadKey();
-            httpClient.Dispose();
-            return;
-        }
-        
-        // Copy existing EXE to .old
-        if (File.Exists(mainFile)) {
-            if (File.Exists(oldFile)) 
-                File.Delete(oldFile);
-            Console.WriteLine("Copying current exe to .old");
-            File.Copy(mainFile, oldFile);
-        }
 
-        Console.WriteLine("Downloading new exe");
-        var newExeUrl = apiResponseJson.assets[0].browser_download_url;
-        var newExeBytes = await httpClient.GetByteArrayAsync(newExeUrl);
-        await File.WriteAllBytesAsync(tempFile, newExeBytes);
-
-        Console.WriteLine("Checking main file");
-        if (!File.Exists(mainFile)) {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("WindowsXSO.exe does not exist, cannot replace with new file.");
-            Console.ResetColor();
-            Console.ReadKey();
-            httpClient.Dispose();
-            return;
-        }
-
-        Console.WriteLine("Checking old file");
-        if (!File.Exists(oldFile)) {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("WindowsXSO.exe.old does not exist. How does this even happen? This file is only created when updating.");
-            Console.ResetColor();
-            Console.ReadKey();
-            httpClient.Dispose();
-            return;
-        }
-
-        Console.WriteLine("Checking temp file");
-        if (!File.Exists(tempFile)) {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("WindowsXSO.temp.exe does not exist. Do not prematurely delete this file.");
-            Console.ResetColor();
-            Console.ReadKey();
-            httpClient.Dispose();
-        }
-        
-        // File.Move(mainFile, oldFile);
-        Console.WriteLine("Moving temp file to main file");
-        File.Move(tempFile, mainFile, true);
+        Api? apiResponseJson;
         try {
-            Console.WriteLine("Deleting old file");
-            File.Delete(oldFile);
+            using var response = await httpClient.GetAsync(gitHubApiUrl);
+            if (!response.IsSuccessStatusCode) {
+                Console.WriteLine(
+                    "GitHub returned HTTP {0} ({1}). Skipping the update and starting the installed version.",
+                    (int)response.StatusCode,
+                    response.ReasonPhrase);
+                StartMainApplication(mainFile, args);
+                return;
+            }
+
+            var apiResponse = await response.Content.ReadAsStringAsync();
+            apiResponseJson = JsonSerializer.Deserialize<Api>(apiResponse);
         }
-        catch { /*ignored*/ }
-        
-        httpClient.Dispose();
+        catch (Exception e) {
+            Console.WriteLine("Update check failed: {0}", e.Message);
+            Console.WriteLine("Starting the installed version without updating.");
+            StartMainApplication(mainFile, args);
+            return;
+        }
+
+        var newExeUrl = apiResponseJson?.assets?.FirstOrDefault()?.browser_download_url;
+        if (string.IsNullOrWhiteSpace(newExeUrl)) {
+            Console.WriteLine("The GitHub release does not contain a downloadable application. Starting the installed version.");
+            StartMainApplication(mainFile, args);
+            return;
+        }
+
+        try {
+            Console.WriteLine("Downloading the new application...");
+            var newExeBytes = await httpClient.GetByteArrayAsync(newExeUrl);
+            await File.WriteAllBytesAsync(tempFile, newExeBytes);
+        }
+        catch (Exception e) {
+            Console.WriteLine("Unable to download the update: {0}", e.Message);
+            Console.WriteLine("Starting the installed version without updating.");
+            TryDelete(tempFile);
+            StartMainApplication(mainFile, args);
+            return;
+        }
+
+        if (!File.Exists(mainFile)) {
+            Console.WriteLine("WindowsXSO.exe does not exist, so the update cannot be installed.");
+            TryDelete(tempFile);
+            return;
+        }
+
+        try {
+            if (File.Exists(oldFile))
+                File.Delete(oldFile);
+
+            Console.WriteLine("Backing up the current application...");
+            File.Copy(mainFile, oldFile);
+
+            Console.WriteLine("Installing the update...");
+            File.Move(tempFile, mainFile, true);
+        }
+        catch (Exception e) {
+            Console.WriteLine("Unable to install the update: {0}", e.Message);
+            if (!File.Exists(mainFile) && File.Exists(oldFile)) {
+                try {
+                    File.Copy(oldFile, mainFile);
+                }
+                catch (Exception restoreException) {
+                    Console.WriteLine("Unable to restore the previous application: {0}", restoreException.Message);
+                }
+            }
+
+            TryDelete(tempFile);
+            StartMainApplication(mainFile, args);
+            return;
+        }
+
+        TryDelete(oldFile);
+        Console.WriteLine("Update installed successfully.");
+        StartMainApplication(mainFile, args);
+    }
+
+    private static void StartMainApplication(string mainFile, string[]? args) {
+        ResetUpdateFlag();
+
+        if (!File.Exists(mainFile)) {
+            Console.WriteLine("WindowsXSO.exe was not found. The application cannot be started.");
+            return;
+        }
+
+        var useShellExecute = false;
+        try {
+            useShellExecute = Config.Configuration!.DeveloperVars.UseShellExecute;
+        }
+        catch {
+            // Keep the default value if the configuration cannot be read.
+        }
+
+        try {
+            var processInfo = new ProcessStartInfo {
+                Arguments = string.Join(' ', args ?? Array.Empty<string>()),
+                FileName = mainFile,
+                WorkingDirectory = Environment.CurrentDirectory,
+                UseShellExecute = useShellExecute,
+                CreateNoWindow = false
+            };
+
+            if (Process.Start(processInfo) == null)
+                Console.WriteLine("WindowsXSO.exe could not be started.");
+        }
+        catch (Exception e) {
+            Console.WriteLine("Unable to start WindowsXSO.exe: {0}", e.Message);
+        }
+    }
+
+    private static void ResetUpdateFlag() {
         try {
             Config.Configuration!.DeveloperVars.WasItUpdated = false;
             Config.Save();
         }
-        catch { /*ignored*/ }
-        Console.WriteLine("Starting WindowsXSO.exe");
-        var processInfo = new ProcessStartInfo {
-            Arguments = string.Join(' ', args ?? Array.Empty<string>()),
-            FileName = "WindowsXSO.exe",
-            WorkingDirectory = Environment.CurrentDirectory,
-            UseShellExecute = Config.Configuration!.DeveloperVars.UseShellExecute,
-            CreateNoWindow = false
-        };
-        Process.Start(processInfo);
-        Console.WriteLine("Closing updater");
-        Process.GetCurrentProcess().Kill();
+        catch {
+            // Starting the installed application must not depend on saving this flag.
+        }
+    }
+
+    private static void TryDelete(string path) {
+        try {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch {
+            // Temporary and backup files can be cleaned up manually if necessary.
+        }
     }
 }
