@@ -12,6 +12,15 @@ public class Updater {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
 
     internal async Task Start(string[]? args = null) {
+        try {
+            await CheckForUpdates(args);
+        }
+        catch (Exception e) {
+            Logger.Warning(e, "Unexpected error during update check. Continuing startup without updating.");
+        }
+    }
+
+    private async Task CheckForUpdates(string[]? args = null) {
         using var httpClient = new HttpClient { Timeout = RequestTimeout };
         httpClient.DefaultRequestHeaders.Add("User-Agent", $"Minty-Labs/{Vars.AppName} {Vars.AppVersion}");
 
